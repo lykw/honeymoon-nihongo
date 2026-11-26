@@ -1,0 +1,15 @@
+{
+  "name": "蜜月日文",
+  "short_name": "蜜月日文",
+  "description": "從零學日文：假名、練字、北海道自駕旅程情境與對話模擬",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#123c55",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

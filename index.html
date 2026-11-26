@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蜜月日文</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123c55">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: personal, calm, encouraging study tool
+   IDEA: a self-drive route map — every study day moves the car toward Hokkaido
+   PICTURE: road from first day to the honeymoon, four phase stops, car at today's position
+   COLOUR/TYPE: deep Hakodate-sea band, white ground, vermilion stamp accent; Klee One for kana, Noto Sans TC for UI
+   LAYOUT: sea band with countdown + route, stats, actions; one column ≤720px; bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1821);--ink:light-dark(#152230,#e8eef3);--mut:light-dark(#5b6976,#9db0bf);--sea:light-dark(#123c55,#0a2a3d);--sea2:light-dark(#2a6d92,#3b88b0);--red:#e5432d;--line:light-dark(#e1e7eb,#223646);--card:light-dark(#f2f5f7,#142431);--ok:light-dark(#1f8a5b,#2fa56f);--c1:light-dark(#ffe0d4,#51302a);--c2:light-dark(#cfe5f1,#1d4660);--c3:light-dark(#2a6d92,#3b88b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.kn{font-family:"Klee One","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600}
+.wrap{max-width:720px;margin:0 auto}
+.band{padding:24px max(5vw,16px)}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.1;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:28px 0 10px}
+p{margin:6px 0}.mut{color:var(--mut)}
+.sea{background:var(--sea);color:#fff;padding:22px max(5vw,16px) 10px}
+.cd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cd .lab{width:100%;font-size:15px;opacity:.85}
+.big{font-size:clamp(52px,14vw,76px);line-height:1;font-weight:700}
+.phase{font-size:15px;opacity:.9;margin-top:6px}
+.fig{position:relative;min-height:150px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.2}.stat span{font-size:13px;color:var(--mut)}
+.goal{margin-top:16px}.gl{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.acts{display:grid;gap:10px;margin:18px 0}
+.btn{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:500;padding:12px 18px;width:100%;cursor:pointer;text-align:center}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{min-height:44px;width:auto;padding:8px 16px}
+.link{background:none;border:0;color:var(--mut);font:inherit;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hist{display:flex;gap:4px;align-items:flex-end;height:120px}
+.hc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.hc i{width:100%;max-width:22px;background:var(--sea2);border-radius:4px 4px 0 0;min-height:2px}
+.hc.t i{background:var(--red)}.hc span{font-size:13px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:16px 0}
+.tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;background:var(--card);border:0;color:var(--ink);cursor:pointer;font:inherit}
+.tile .kn{font-size:46px;line-height:1.1}.tile .ro{color:var(--mut)}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--mut)}
+.prompt{min-height:230px;display:grid;place-items:center;text-align:center}
+.huge{font-size:clamp(110px,34vw,168px);line-height:1}
+.play{display:inline-flex;align-items:center;gap:10px;min-height:64px;padding:0 26px;border-radius:99px;border:0;background:var(--sea);color:#fff;font:inherit;font-size:18px;cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:72px;font:inherit;font-size:24px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .2s}
+.opt .kn{font-size:34px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.no{background:var(--red);border-color:var(--red);color:#fff}
+.fb{margin-top:16px;padding:14px;border-radius:14px;background:var(--c1)}
+.fb .kn{font-size:28px}
+.seg{display:flex;gap:6px;margin:12px 0}.seg button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.seg .on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.crow h3{font-size:15px;margin:18px 0 6px;color:var(--mut);font-weight:500}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cell{border-radius:10px;padding:6px 0;text-align:center;background:var(--card);border:0;color:var(--ink);font:inherit;cursor:pointer}
+.cell .kn{font-size:26px;display:block;line-height:1.3}.cell small{font-size:13px;color:var(--mut)}
+.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3);color:#fff}.c3 small{color:#e3f0f7}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.word{text-align:left;padding:14px;border-radius:14px;background:var(--card);border:0;color:var(--ink);min-height:92px;font:inherit;cursor:pointer}
+.word .kn{font-size:24px;display:block;line-height:1.3}.word small{display:block;font-size:13px;color:var(--mut)}
+.word.lock{opacity:.5}.word.open{outline:2px solid var(--sea2)}
+.row{display:grid;gap:6px;margin:14px 0}
+label{font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:110px;font-size:13px;font-family:ui-monospace,monospace}
+.note{font-size:14px;background:var(--card);border-radius:12px;padding:10px 14px;color:var(--mut)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer}
+.nav .on{color:var(--red);font-weight:700}
+.pad{position:relative;width:min(100%,380px);aspect-ratio:1;margin:12px auto;border-radius:16px;background:var(--card);touch-action:none;overflow:hidden;color:var(--ink);border:1.5px solid var(--line)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.wtop .kn{font-size:44px;line-height:1}.wtop b{font-size:22px;margin-left:10px}
+.play.sm{min-height:48px;padding:0 18px;font-size:16px}
+.score{text-align:center;font-size:18px;min-height:30px;margin:0}.score b{font-size:28px;color:var(--red)}
+.acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.done{text-align:center;padding-top:40px}.done .big{color:var(--red)}
+.plan{display:grid;gap:8px;margin:16px 0;padding:14px;border-radius:14px;background:var(--card)}
+.plan div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;font-size:15px}.plan b{color:var(--red)}
+.stops{list-style:none;padding:0;margin:18px 0;position:relative}
+.stops:before{content:"";position:absolute;left:21px;top:10px;bottom:10px;border-left:3px dashed var(--line)}
+.stops li{position:relative;margin:8px 0}
+.stops button{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:6px 0;min-height:56px;cursor:pointer}
+.stops .no{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg);border:3px solid var(--sea2);color:var(--sea2)}
+.stops b{display:block;font-size:17px}.stops small{color:var(--mut);font-size:14px}
+.stops .done .no{background:var(--sea2);color:#fff}.stops .on .no{border-color:var(--red);color:var(--red)}
+.stops .lock button{opacity:.45;cursor:default}.stops .lock .no{border-color:var(--line);color:var(--mut)}
+.tip{margin:16px 0;padding:14px 16px;border-radius:14px;background:var(--c2)}.tip p{margin:6px 0 0;font-size:15px}
+.jp{font-family:"Klee One","Hiragino Mincho ProN",serif;font-weight:600;font-size:20px;line-height:1.4}
+.jpbig{font-size:clamp(26px,7vw,34px);display:block}
+.rd,.rm,.zh{display:block;font-size:14px;color:var(--mut);line-height:1.4}.rm{font-style:italic}.zh{color:var(--ink);margin-top:2px}
+.plist{display:grid;gap:8px}
+.pc{text-align:left;padding:12px 14px;border-radius:14px;background:var(--card);border:0;color:var(--ink);font:inherit;cursor:pointer}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;margin-right:6px;vertical-align:3px;font-weight:500}
+.tag.s{background:var(--red);color:#fff}.tag.h{background:var(--sea2);color:#fff}
+.pc .tag{display:inline-block;margin-bottom:4px}
+.opts.one{grid-template-columns:minmax(0,1fr)}.opts.one .opt{font-size:18px;min-height:60px;text-align:left;padding:10px 16px}
+.opts.one .opt .jp{font-size:20px}
+.say{font-size:clamp(24px,6vw,30px);font-weight:700;margin:10px 0}
+.prompt .rd,.prompt .rm{font-size:15px}
+.chat{display:grid;gap:10px;margin:16px 0}
+.bub{display:flex;gap:8px;align-items:flex-start;max-width:88%;padding:10px 14px;border-radius:16px}
+.bub.n{background:var(--card);border-top-left-radius:4px}
+.bub.u{background:var(--c2);justify-self:end;border-top-right-radius:4px}
+.spk{flex:none;width:44px;height:44px;margin:-6px 0 -6px -8px;border-radius:50%;border:0;background:none;color:var(--sea2);cursor:pointer;display:grid;place-items:center}
+.dopts{display:grid;gap:8px}
+.dopt{text-align:left;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:56px}
+.dopt.no{border-color:var(--red);background:var(--c1)}
+.vok{padding:12px 14px;border-radius:12px;background:var(--c2)}.vbad{padding:12px 14px;border-radius:12px;background:var(--c1)}.vbad ol{margin:8px 0 0;padding-left:1.3em;font-size:15px}.vbad li{margin:4px 0}
+.fin{margin-top:16px;padding:18px;border-radius:16px;background:var(--c2);text-align:center}.fin b{font-size:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="wrap"></main>
+<nav class="nav" aria-label="主選單">
+  <button data-go="today">今日</button>
+  <button data-go="route">路線</button>
+  <button data-go="write">練字</button>
+  <button data-go="chart">五十音</button>
+  <button data-go="settings">設定</button>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>fmt(new Date());
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const ROWS=[
+['あ行','あa いi うu えe おo'],['か行','かka きki くku けke こko'],['さ行','さsa しshi すsu せse そso'],
+['た行','たta ちchi つtsu てte とto'],['な行','なna にni ぬnu ねne のno'],['は行','はha ひhi ふfu へhe ほho'],
+['ま行','まma みmi むmu めme もmo'],['や・ら行','やya ゆyu よyo らra りri るru れre ろro'],['わ行・ん','わwa をwo んn'],
+['濁音 が行','がga ぎgi ぐgu げge ごgo'],['濁音 ざ・だ行','ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo'],
+['濁音 ば・半濁音 ぱ行','ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo'],
+['拗音 1','きゃkya きゅkyu きょkyo しゃsha しゅshu しょsho ちゃcha ちゅchu ちょcho'],
+['拗音 2','にゃnya にゅnyu にょnyo ひゃhya ひゅhyu ひょhyo みゃmya みゅmyu みょmyo りゃrya りゅryu りょryo'],
+['拗音 3','ぎゃgya ぎゅgyu ぎょgyo じゃja じゅju じょjo びゃbya びゅbyu びょbyo ぴゃpya ぴゅpyu ぴょpyo']];
+const toKata=s=>[...s].map(c=>String.fromCharCode(c.charCodeAt(0)+0x60)).join('');
+const UNITS=[],K={};
+for(const sc of ['h','k'])ROWS.forEach(([name,str],i)=>{
+  const kana=str.split(' ').map(t=>{const m=t.match(/^([^a-z]+)([a-z]+)$/);return {c:sc=='h'?m[1]:toKata(m[1]),r:m[2],sc}});
+  const u={id:sc+i,name:(sc=='h'?'平假名・':'片假名・')+name,sc,kana};UNITS.push(u);kana.forEach(k=>{k.u=u.id;K[k.c]=k});
+});
+const ST=[
+{pl:'函館空港',nm:'打招呼與救命句',ds:'一下飛機最先用到的幾句。聽不懂的時候，靠這幾句就能撐下去。',
+tp:['お願いします','萬用句：前面放上東西或要求，就是「麻煩你／我要」。例如：もう一度お願いします（請再說一次）。'],
+ph:[['こんにちは。','こんにちは','konnichiwa','你好','s'],['ありがとうございます。','ありがとうございます','arigatō gozaimasu','謝謝','s'],
+['すみません。','すみません','sumimasen','不好意思／請問','s'],['お願いします。','おねがいします','onegaishimasu','麻煩你／拜託','s'],
+['もう一度お願いします。','もういちどおねがいします','mō ichido onegaishimasu','請再說一次','s'],['ゆっくりお願いします。','ゆっくりおねがいします','yukkuri onegaishimasu','請說慢一點','s'],
+['日本語は少しだけです。','にほんごはすこしだけです','nihongo wa sukoshi dake desu','我的日文只會一點點','s'],['わかりました。','わかりました','wakarimashita','我知道了','s']],
+sg:[['出口','でぐち','出口'],['入口','いりぐち','入口'],['トイレ','トイレ','廁所'],['案内','あんない','服務台／指引']],
+dl:[['n','こんにちは。','こんにちは','你好。'],
+['u',[['すみません、レンタカーはどこですか。','すみません、レンタカーはどこですか','請問租車櫃台在哪裡？',1],['いただきます。','いただきます','我開動了。',0],['おやすみなさい。','おやすみなさい','晚安。',0]]],
+['n','あちらです。','あちらです','在那邊。'],
+['u',[['ありがとうございます。','ありがとうございます','謝謝。',1],['ごめんなさい。','ごめんなさい','對不起。',0],['いらっしゃいませ。','いらっしゃいませ','歡迎光臨。',0]]]]},
+
+{pl:'函館空港',nm:'租車',ds:'在櫃台報名字、出示證件、選保險、還車規則，最後和店員一起檢查車身。',
+tp:['〜てもいいですか','「可以…嗎？」問能不能做某件事。例如：確認してもいいですか（可以確認嗎）。'],
+ph:[['予約しているリーです。','よやくしているリーです','yoyaku shite iru Rī desu','我是有預約的李','s'],
+['これがパスポートと免許証です。','これがパスポートとめんきょしょうです','kore ga pasupōto to menkyoshō desu','這是護照和駕照','s'],
+['免責補償もお願いします。','めんせきほしょうもおねがいします','menseki hoshō mo onegaishimasu','也要加保免責險','s'],
+['傷を一緒に確認してもいいですか。','きずをいっしょにかくにんしてもいいですか','kizu o issho ni kakunin shite mo ii desu ka','可以一起確認車身刮傷嗎','s'],
+['カーナビを英語にできますか。','カーナビをえいごにできますか','kānabi o eigo ni dekimasu ka','導航可以切成英文嗎','s'],
+['返却は何時までですか。','へんきゃくはなんじまでですか','henkyaku wa nanji made desu ka','最晚幾點要還車','s'],
+['満タンでご返却ください。','まんタンでごへんきゃくください','mantan de go-henkyaku kudasai','請把油加滿再還車','h']],
+sg:[['予約','よやく','預約'],['返却','へんきゃく','還車'],['免許証','めんきょしょう','駕照'],['レンタカー','レンタカー','租車']],
+dl:[['n','いらっしゃいませ。ご予約のお名前は？','いらっしゃいませ。ごよやくのおなまえは','歡迎光臨。預約的名字是？'],
+['u',[['予約しているリーです。','よやくしているリーです','我是有預約的李。',1],['満タンでお願いします。','まんタンでおねがいします','麻煩加滿。',0],['写真を撮ってもいいですか。','しゃしんをとってもいいですか','可以拍照嗎？',0]]],
+['n','免許証とパスポートをお願いします。','めんきょしょうとパスポートをおねがいします','請出示駕照和護照。'],
+['u',[['はい、これです。','はい、これです','好的，在這裡。',1],['お会計お願いします。','おかいけいおねがいします','麻煩結帳。',0],['二人です。','ふたりです','兩位。',0]]],
+['n','免責補償はどうされますか。','めんせきほしょうはどうされますか','免責險要加嗎？'],
+['u',[['お願いします。','おねがいします','麻煩幫我加。',1],['どこですか。','どこですか','在哪裡？',0],['いただきます。','いただきます','我開動了。',0]]],
+['n','満タンでご返却ください。','まんタンでごへんきゃくください','請把油加滿再還車。'],
+['u',[['わかりました。','わかりました','我知道了。',1],['いらっしゃいませ。','いらっしゃいませ','歡迎光臨。',0],['乾杯！','かんぱい','乾杯！',0]]]]},
+
+{pl:'大沼',nm:'加油站',ds:'日本有人工加油和自助加油（セルフ）。人工的會問油種、付款方式，還會問要不要擦窗。',
+tp:['〜で','表示「用什麼方式」。例如：満タンで（加滿的方式）、カードで（用信用卡）。'],
+ph:[['レギュラー満タンでお願いします。','レギュラーまんタンでおねがいします','regyurā mantan de onegaishimasu','一般汽油加滿','s'],
+['カードで払います。','カードではらいます','kādo de haraimasu','我刷卡','s'],['現金で払います。','げんきんではらいます','genkin de haraimasu','我付現金','s'],
+['油種は何になさいますか。','ゆしゅはなにになさいますか','yushu wa nani ni nasaimasu ka','要加哪種油？','h'],
+['窓を拭きましょうか。','まどをふきましょうか','mado o fukimashō ka','需要幫您擦窗戶嗎？','h'],
+['大丈夫です。','だいじょうぶです','daijōbu desu','不用了／沒關係','s'],
+['ゴミを捨ててもいいですか。','ゴミをすててもいいですか','gomi o sutete mo ii desu ka','可以丟垃圾嗎？','s']],
+sg:[['セルフ','セルフ','自助加油'],['給油','きゅうゆ','加油'],['満タン','まんタン','加滿'],['レギュラー','レギュラー','一般汽油'],['ハイオク','ハイオク','高級汽油']],
+dl:[['n','いらっしゃいませ！油種は何になさいますか。','いらっしゃいませ！ゆしゅはなにになさいますか','歡迎光臨！要加哪種油？'],
+['u',[['レギュラー満タンでお願いします。','レギュラーまんタンでおねがいします','一般汽油加滿。',1],['二人です。','ふたりです','兩位。',0],['温めてください。','あたためてください','請幫我加熱。',0]]],
+['n','お支払いは？','おしはらいは','怎麼付款？'],
+['u',[['カードでお願いします。','カードでおねがいします','刷卡。',1],['予約しているリーです。','よやくしているリーです','我是有預約的李。',0],['もう一度。','もういちど','再一次。',0]]],
+['n','窓を拭きましょうか。','まどをふきましょうか','需要幫您擦窗戶嗎？'],
+['u',[['大丈夫です、ありがとうございます。','だいじょうぶです、ありがとうございます','不用了，謝謝。',1],['いただきます。','いただきます','我開動了。',0],['どこですか。','どこですか','在哪裡？',0]]]]},
+
+{pl:'洞爺湖',nm:'路標與停車',ds:'開車時最重要的是看懂路標，尤其是「止まれ」。停車場要看有沒有空位（空車／満車）。',
+tp:['〜はありますか','問「有沒有…」。例如：駐車場はありますか（有停車場嗎）。'],
+ph:[['駐車場はありますか。','ちゅうしゃじょうはありますか','chūshajō wa arimasu ka','有停車場嗎？','s'],
+['ここに止めてもいいですか。','ここにとめてもいいですか','koko ni tomete mo ii desu ka','可以停在這裡嗎？','s'],
+['駐車料金はいくらですか。','ちゅうしゃりょうきんはいくらですか','chūsha ryōkin wa ikura desu ka','停車費多少？','s'],
+['この道は通れますか。','このみちはとおれますか','kono michi wa tōremasu ka','這條路能通行嗎？','s'],
+['通行止めです。','つうこうどめです','tsūkōdome desu','道路封閉','h'],
+['一時間三百円です。','いちじかんさんびゃくえんです','ichijikan sanbyaku-en desu','一小時三百日圓','h']],
+sg:[['止まれ','とまれ','停（一定要完全停下）'],['徐行','じょこう','慢行'],['通行止め','つうこうどめ','道路封閉'],['一方通行','いっぽうつうこう','單行道'],['空車','くうしゃ','停車場有空位'],['満車','まんしゃ','停車場已滿'],['駐車禁止','ちゅうしゃきんし','禁止停車']],
+dl:[['n','いらっしゃいませ。','いらっしゃいませ','歡迎光臨。'],
+['u',[['すみません、ここに止めてもいいですか。','すみません、ここにとめてもいいですか','請問可以停在這裡嗎？',1],['レギュラー満タンで。','レギュラーまんタンで','一般汽油加滿。',0],['ごちそうさまでした。','ごちそうさまでした','謝謝招待。',0]]],
+['n','はい、どうぞ。一時間三百円です。','はい、どうぞ。いちじかんさんびゃくえんです','可以，請停。一小時三百日圓。'],
+['u',[['わかりました。','わかりました','我知道了。',1],['満車です。','まんしゃです','車位已滿。',0],['二つください。','ふたつください','請給我兩個。',0]]]]},
+
+{pl:'洞爺湖',nm:'便利商店',ds:'結帳時店員一定會問：要加熱嗎？要袋子嗎？有集點卡嗎？聽懂這三題就好。',
+tp:['〜をください','「請給我…」，最萬用的句型。例如：袋をください（請給我袋子）。'],
+ph:[['温めますか。','あたためますか','atatamemasu ka','要加熱嗎？','h'],['袋はご利用ですか。','ふくろはごりようですか','fukuro wa go-riyō desu ka','需要袋子嗎？','h'],
+['ポイントカードはお持ちですか。','ポイントカードはおもちですか','pointo kādo wa omochi desu ka','有集點卡嗎？','h'],
+['持っていません。','もっていません','motte imasen','沒有','s'],['袋をください。','ふくろをください','fukuro o kudasai','請給我袋子','s'],
+['お箸をください。','おはしをください','ohashi o kudasai','請給我筷子','s'],['はい、お願いします。','はい、おねがいします','hai, onegaishimasu','好，麻煩你','s']],
+sg:[['弁当','べんとう','便當'],['おにぎり','おにぎり','飯糰'],['税込','ぜいこみ','含稅價'],['コンビニ','コンビニ','便利商店']],
+dl:[['n','いらっしゃいませ。ポイントカードはお持ちですか。','いらっしゃいませ。ポイントカードはおもちですか','歡迎光臨。有集點卡嗎？'],
+['u',[['持っていません。','もっていません','沒有。',1],['予約しているリーです。','よやくしているリーです','我是有預約的李。',0],['満タンで。','まんタンで','加滿。',0]]],
+['n','お弁当、温めますか。','おべんとう、あたためますか','便當要加熱嗎？'],
+['u',[['はい、お願いします。','はい、おねがいします','好，麻煩你。',1],['通行止めです。','つうこうどめです','道路封閉。',0],['乾杯！','かんぱい','乾杯！',0]]],
+['n','袋はご利用ですか。','ふくろはごりようですか','需要袋子嗎？'],
+['u',[['はい、袋をください。','はい、ふくろをください','好，請給我袋子。',1],['二人です。','ふたりです','兩位。',0],['いただきます。','いただきます','我開動了。',0]]],
+['n','お箸はおつけしますか。','おはしはおつけしますか','要附筷子嗎？'],
+['u',[['はい、二つお願いします。','はい、ふたつおねがいします','好，麻煩給兩份。',1],['ここに止めてもいいですか。','ここにとめてもいいですか','可以停這裡嗎？',0],['どこですか。','どこですか','在哪裡？',0]]]]},
+
+{pl:'登別',nm:'飯店入住',ds:'Check-in 報名字、問早餐時間和停車場、寄放行李。',
+tp:['何時（なんじ）','問時間：〜は何時からですか（幾點開始）、何時までですか（到幾點）。'],
+ph:[['チェックインをお願いします。','チェックインをおねがいします','chekkuin o onegaishimasu','我要辦入住','s'],
+['朝食は何時からですか。','ちょうしょくはなんじからですか','chōshoku wa nanji kara desu ka','早餐幾點開始？','s'],
+['荷物を預かってもらえますか。','にもつをあずかってもらえますか','nimotsu o azukatte moraemasu ka','可以幫我寄放行李嗎？','s'],
+['駐車場はどこですか。','ちゅうしゃじょうはどこですか','chūshajō wa doko desu ka','停車場在哪裡？','s'],
+['パスワードは何ですか。','パスワードはなんですか','pasuwādo wa nan desu ka','（Wi-Fi）密碼是什麼？','s'],
+['こちらにお名前をお願いします。','こちらにおなまえをおねがいします','kochira ni o-namae o onegaishimasu','請在這裡寫名字','h'],
+['チェックアウトは十時です。','チェックアウトはじゅうじです','chekkuauto wa jūji desu','退房是十點','h']],
+sg:[['朝食','ちょうしょく','早餐'],['夕食','ゆうしょく','晚餐'],['大浴場','だいよくじょう','大浴場'],['非常口','ひじょうぐち','緊急出口'],['ホテル','ホテル','飯店']],
+dl:[['n','いらっしゃいませ。','いらっしゃいませ','歡迎光臨。'],
+['u',[['チェックインをお願いします。予約しているリーです。','チェックインをおねがいします。よやくしているリーです','我要辦入住，我是有預約的李。',1],['これをください。','これをください','我要這個。',0],['温めますか。','あたためますか','要加熱嗎？',0]]],
+['n','リー様ですね。こちらにお名前をお願いします。','リーさまですね。こちらにおなまえをおねがいします','李先生對吧，請在這裡寫名字。'],
+['u',[['はい。','はい','好的。',1],['持っていません。','もっていません','沒有。',0],['通行止めです。','つうこうどめです','道路封閉。',0]]],
+['n','朝食は七時から九時までです。','ちょうしょくはしちじからくじまでです','早餐是七點到九點。'],
+['u',[['ありがとうございます。駐車場はどこですか。','ありがとうございます。ちゅうしゃじょうはどこですか','謝謝。停車場在哪裡？',1],['お会計お願いします。','おかいけいおねがいします','麻煩結帳。',0],['いらっしゃいませ。','いらっしゃいませ','歡迎光臨。',0]]],
+['n','建物の裏です。','たてもののうらです','在建築物後面。'],
+['u',[['わかりました。','わかりました','我知道了。',1],['乾杯！','かんぱい','乾杯！',0],['もう一度お願いします。','もういちどおねがいします','請再說一次。',0]]]]},
+
+{pl:'登別',nm:'溫泉',ds:'看懂男湯女湯、包場湯屋，還有入浴規矩：毛巾不能放進池子、有刺青可能被謝絕。',
+tp:['〜ないでください','「請不要…」，告示上很常見。例如：タオルを湯船に入れないでください。'],
+ph:[['タオルはありますか。','タオルはありますか','taoru wa arimasu ka','有毛巾嗎？','s'],
+['貸切風呂は予約できますか。','かしきりぶろはよやくできますか','kashikiri-buro wa yoyaku dekimasu ka','可以預約包場湯屋嗎？','s'],
+['何時まで入れますか。','なんじまではいれますか','nanji made hairemasu ka','開到幾點？','s'],
+['タオルを湯船に入れないでください。','タオルをゆぶねにいれないでください','taoru o yubune ni irenaide kudasai','毛巾請不要放進浴池','h'],
+['入れ墨の方はご遠慮ください。','いれずみのかたはごえんりょください','irezumi no kata wa go-enryo kudasai','有刺青者謝絕入浴','h'],
+['気持ちいい！','きもちいい','kimochi ii','好舒服！','s']],
+sg:[['男湯','おとこゆ','男湯（通常是藍色布簾）'],['女湯','おんなゆ','女湯（通常是紅色布簾）'],['露天風呂','ろてんぶろ','露天溫泉'],['貸切','かしきり','包場'],['脱衣所','だついじょ','更衣室'],['ゆ','ゆ','溫泉（布簾上的大字）']],
+dl:[['n','いらっしゃいませ。','いらっしゃいませ','歡迎光臨。'],
+['u',[['すみません、貸切風呂は予約できますか。','すみません、かしきりぶろはよやくできますか','請問可以預約包場湯屋嗎？',1],['袋をください。','ふくろをください','請給我袋子。',0],['レギュラー満タンで。','レギュラーまんタンで','一般汽油加滿。',0]]],
+['n','はい、八時からなら大丈夫です。','はい、はちじからならだいじょうぶです','可以，八點開始的話沒問題。'],
+['u',[['じゃあ、八時でお願いします。','じゃあ、はちじでおねがいします','那麻煩八點。',1],['二つください。','ふたつください','請給我兩個。',0],['持っていません。','もっていません','沒有。',0]]],
+['n','タオルはお部屋にあります。','タオルはおへやにあります','毛巾在房間裡。'],
+['u',[['わかりました、ありがとうございます。','わかりました、ありがとうございます','我知道了，謝謝。',1],['ごちそうさまでした。','ごちそうさまでした','謝謝招待。',0],['通行止めです。','つうこうどめです','道路封閉。',0]]]]},
+
+{pl:'小樽',nm:'伴手禮與道の駅',ds:'問這是什麼、多少錢、能不能試吃，數量用「一つ、二つ」。',
+tp:['數字','ひとつ、ふたつ、みっつ（一個、兩個、三個）；價錢：ひゃく（百）、せん（千）、まん（萬）＋えん。'],
+ph:[['これは何ですか。','これはなんですか','kore wa nan desu ka','這是什麼？','s'],['これをください。','これをください','kore o kudasai','我要這個','s'],
+['いくらですか。','いくらですか','ikura desu ka','多少錢？','s'],['試食してもいいですか。','ししょくしてもいいですか','shishoku shite mo ii desu ka','可以試吃嗎？','s'],
+['賞味期限はいつまでですか。','しょうみきげんはいつまでですか','shōmi kigen wa itsu made desu ka','保存期限到什麼時候？','s'],
+['一つ、二つ、三つ','ひとつ、ふたつ、みっつ','hitotsu, futatsu, mittsu','一個、兩個、三個','s'],
+['全部で二千円です。','ぜんぶでにせんえんです','zenbu de nisen-en desu','總共兩千日圓','h']],
+sg:[['道の駅','みちのえき','公路休息站'],['試食','ししょく','試吃'],['限定','げんてい','限定'],['特産品','とくさんひん','特產'],['小樽','おたる','小樽']],
+dl:[['n','いらっしゃいませ。どうぞ、ご試食ください。','いらっしゃいませ。どうぞ、ごししょくください','歡迎光臨，請試吃。'],
+['u',[['ありがとうございます。これは何ですか。','ありがとうございます。これはなんですか','謝謝，這是什麼？',1],['袋はご利用ですか。','ふくろはごりようですか','需要袋子嗎？',0],['通行止めです。','つうこうどめです','道路封閉。',0]]],
+['n','北海道のチーズケーキです。','ほっかいどうのチーズケーキです','是北海道的起司蛋糕。'],
+['u',[['これを二つください。','これをふたつください','請給我兩個。',1],['予約しているリーです。','よやくしているリーです','我是有預約的李。',0],['温めますか。','あたためますか','要加熱嗎？',0]]],
+['n','全部で二千円です。','ぜんぶでにせんえんです','總共兩千日圓。'],
+['u',[['カードで払います。','カードではらいます','我刷卡。',1],['二人です。','ふたりです','兩位。',0],['気持ちいい！','きもちいい','好舒服！',0]]]]},
+
+{pl:'函館朝市',nm:'海鮮與點餐',ds:'進餐廳報人數、問推薦、點餐、結帳。注意人數是「ふたり」，不是「ふたつ」。',
+tp:['人數','ひとり（一位）、ふたり（兩位）、さんにん（三位）。東西才用ひとつ、ふたつ。'],
+ph:[['何名様ですか。','なんめいさまですか','nanmei-sama desu ka','請問幾位？','h'],['二人です。','ふたりです','futari desu','兩位','s'],
+['おすすめは何ですか。','おすすめはなんですか','osusume wa nan desu ka','推薦什麼？','s'],
+['海鮮丼を二つください。','かいせんどんをふたつください','kaisendon o futatsu kudasai','請給我兩份海鮮丼','s'],
+['英語のメニューはありますか。','えいごのメニューはありますか','eigo no menyū wa arimasu ka','有英文菜單嗎？','s'],
+['少々お待ちください。','しょうしょうおまちください','shōshō omachi kudasai','請稍等','h'],
+['いただきます。','いただきます','itadakimasu','開動了','s'],['お会計お願いします。','おかいけいおねがいします','okaikei onegaishimasu','麻煩結帳','s'],
+['ごちそうさまでした。','ごちそうさまでした','gochisōsama deshita','謝謝招待（吃飽了）','s']],
+sg:[['朝市','あさいち','早市'],['海鮮丼','かいせんどん','海鮮丼'],['時価','じか','時價'],['営業中','えいぎょうちゅう','營業中'],['準備中','じゅんびちゅう','準備中（沒開）'],['うに','うに','海膽'],['いくら','いくら','鮭魚卵'],['かに','かに','螃蟹']],
+dl:[['n','いらっしゃいませ。何名様ですか。','いらっしゃいませ。なんめいさまですか','歡迎光臨，請問幾位？'],
+['u',[['二人です。','ふたりです','兩位。',1],['二つです。','ふたつです','兩個。（人數不能用ふたつ）',0],['予約しているリーです。','よやくしているリーです','我是有預約的李。',0]]],
+['n','こちらへどうぞ。','こちらへどうぞ','這邊請。'],
+['u',[['おすすめは何ですか。','おすすめはなんですか','推薦什麼？',1],['ごちそうさまでした。','ごちそうさまでした','謝謝招待。',0],['袋をください。','ふくろをください','請給我袋子。',0]]],
+['n','今日は、うにといくらの海鮮丼です。','きょうは、うにといくらのかいせんどんです','今天推薦海膽鮭魚卵海鮮丼。'],
+['u',[['じゃあ、それを二つください。','じゃあ、それをふたつください','那請給我兩份。',1],['持っていません。','もっていません','沒有。',0],['通行止めです。','つうこうどめです','道路封閉。',0]]],
+['n','少々お待ちください。','しょうしょうおまちください','請稍等。'],
+['u',[['はい。','はい','好。',1],['乾杯！','かんぱい','乾杯！',0],['大丈夫ですか。','だいじょうぶですか','你還好嗎？',0]]]]},
+
+{pl:'函館',nm:'拉麵與居酒屋',ds:'拉麵店常要先買食券；居酒屋第一句通常是「先來生啤」。函館拉麵以鹽味（塩）出名。',
+tp:['とりあえず','「先來…」，居酒屋最常聽到的開場：とりあえず生ビール。'],
+ph:[['先に食券を買ってください。','さきにしょっけんをかってください','saki ni shokken o katte kudasai','請先買餐券','h'],
+['とりあえず生ビール二つ。','とりあえずなまビールふたつ','toriaezu nama bīru futatsu','先來兩杯生啤','s'],
+['塩ラーメンをお願いします。','しおラーメンをおねがいします','shio rāmen o onegaishimasu','我要鹽味拉麵','s'],
+['麺の硬さはどうしますか。','めんのかたさはどうしますか','men no katasa wa dō shimasu ka','麵要多硬？','h'],
+['普通でお願いします。','ふつうでおねがいします','futsū de onegaishimasu','一般就好','s'],
+['お水をください。','おみずをください','omizu o kudasai','請給我水','s'],['辛くないですか。','からくないですか','karakunai desu ka','會不會辣？','s'],
+['乾杯！','かんぱい','kanpai','乾杯！','s'],['ラストオーダーです。','ラストオーダーです','rasuto ōdā desu','最後點餐了','h']],
+sg:[['食券','しょっけん','餐券'],['塩','しお','鹽味'],['味噌','みそ','味噌'],['醤油','しょうゆ','醬油'],['生ビール','なまビール','生啤酒'],['大盛り','おおもり','大碗'],['飲み放題','のみほうだい','喝到飽'],['ラーメン','ラーメン','拉麵']],
+dl:[['n','いらっしゃいませ！先に食券を買ってください。','いらっしゃいませ！さきにしょっけんをかってください','歡迎光臨！請先買餐券。'],
+['u',[['わかりました。','わかりました','我知道了。',1],['乾杯！','かんぱい','乾杯！',0],['ごちそうさまでした。','ごちそうさまでした','謝謝招待。',0]]],
+['n','麺の硬さはどうしますか。','めんのかたさはどうしますか','麵要多硬？'],
+['u',[['普通でお願いします。','ふつうでおねがいします','一般就好。',1],['二人です。','ふたりです','兩位。',0],['温めますか。','あたためますか','要加熱嗎？',0]]],
+['n','お待たせしました。','おまたせしました','讓您久等了。'],
+['u',[['いただきます！','いただきます','開動了！',1],['ごちそうさまでした。','ごちそうさまでした','謝謝招待。',0],['いらっしゃいませ。','いらっしゃいませ','歡迎光臨。',0]]]]},
+
+{pl:'函館港',nm:'問路與渡輪',ds:'從函館搭渡輪（連車一起）到青森。問路時聽懂左右、直走、幾分鐘。',
+tp:['〜はどこですか','「…在哪裡？」前面放地點就好。例如：フェリー乗り場はどこですか。'],
+ph:[['フェリー乗り場はどこですか。','フェリーのりばはどこですか','ferī noriba wa doko desu ka','渡輪搭乘處在哪裡？','s'],
+['ここから遠いですか。','ここからとおいですか','koko kara tōi desu ka','離這裡遠嗎？','s'],['車で何分ですか。','くるまでなんぷんですか','kuruma de nanpun desu ka','開車要幾分鐘？','s'],
+['まっすぐ行って、右です。','まっすぐいって、みぎです','massugu itte, migi desu','直走，然後在右邊','h'],['左です。','ひだりです','hidari desu','在左邊','h'],
+['車も一緒に乗せます。','くるまもいっしょにのせます','kuruma mo issho ni nosemasu','車子也要一起上船','s'],
+['この地図のどこですか。','このちずのどこですか','kono chizu no doko desu ka','在這張地圖的哪裡？','s']],
+sg:[['乗り場','のりば','搭乘處'],['右折','うせつ','右轉'],['左折','させつ','左轉'],['渋滞','じゅうたい','塞車'],['函館','はこだて','函館'],['青森','あおもり','青森']],
+dl:[['n','はい、どうしましたか。','はい、どうしましたか','怎麼了嗎？'],
+['u',[['すみません、フェリー乗り場はどこですか。','すみません、フェリーのりばはどこですか','請問渡輪搭乘處在哪裡？',1],['乾杯！','かんぱい','乾杯！',0],['温めますか。','あたためますか','要加熱嗎？',0]]],
+['n','まっすぐ行って、二つ目の信号を右です。','まっすぐいって、ふたつめのしんごうをみぎです','直走，第二個紅綠燈右轉。'],
+['u',[['車で何分ですか。','くるまでなんぷんですか','開車要幾分鐘？',1],['二人です。','ふたりです','兩位。',0],['持っていません。','もっていません','沒有。',0]]],
+['n','十分ぐらいです。','じゅっぷんぐらいです','大約十分鐘。'],
+['u',[['ありがとうございます！','ありがとうございます','謝謝！',1],['いらっしゃいませ。','いらっしゃいませ','歡迎光臨。',0],['お会計お願いします。','おかいけいおねがいします','麻煩結帳。',0]]]]},
+
+{pl:'青森・奥入瀬',nm:'拍照、蜜月與求助',ds:'請路人幫忙拍合照、說明你們是來度蜜月的；萬一需要幫忙，也要會說。',
+tp:['〜てもらえますか','「可以幫我…嗎？」比〜てください更客氣。例如：写真を撮ってもらえますか。'],
+ph:[['写真を撮ってもらえますか。','しゃしんをとってもらえますか','shashin o totte moraemasu ka','可以幫我們拍照嗎？','s'],
+['ここを押すだけです。','ここをおすだけです','koko o osu dake desu','按這裡就好','s'],['写真を撮ってもいいですか。','しゃしんをとってもいいですか','shashin o totte mo ii desu ka','可以拍照嗎？','s'],
+['台湾から来ました。','たいわんからきました','Taiwan kara kimashita','我們從台灣來','s'],['新婚旅行で来ました。','しんこんりょこうできました','shinkon ryokō de kimashita','我們來度蜜月','s'],
+['おめでとうございます！','おめでとうございます','omedetō gozaimasu','恭喜！','h'],
+['助けてください。','たすけてください','tasukete kudasai','請幫幫我','s'],['病院はどこですか。','びょういんはどこですか','byōin wa doko desu ka','醫院在哪裡？','s']],
+sg:[['撮影禁止','さつえいきんし','禁止拍照'],['立入禁止','たちいりきんし','禁止進入'],['展望台','てんぼうだい','觀景台'],['紅葉','こうよう','楓葉'],['夜景','やけい','夜景']],
+dl:[['n','こんにちは。','こんにちは','你好。'],
+['u',[['すみません、写真を撮ってもらえますか。','すみません、しゃしんをとってもらえますか','不好意思，可以幫我們拍照嗎？',1],['乾杯！','かんぱい','乾杯！',0],['二人です。','ふたりです','兩位。',0]]],
+['n','いいですよ。','いいですよ','好啊。'],
+['u',[['ここを押すだけです。','ここをおすだけです','按這裡就好。',1],['通行止めです。','つうこうどめです','道路封閉。',0],['温めますか。','あたためますか','要加熱嗎？',0]]],
+['n','旅行ですか。','りょこうですか','來旅行嗎？'],
+['u',[['はい、台湾から新婚旅行で来ました。','はい、たいわんからしんこんりょこうできました','對，我們從台灣來度蜜月。',1],['いいえ、持っていません。','いいえ、もっていません','不，我沒有。',0],['普通でお願いします。','ふつうでおねがいします','一般就好。',0]]],
+['n','わあ、おめでとうございます！','わあ、おめでとうございます','哇，恭喜！'],
+['u',[['ありがとうございます！','ありがとうございます','謝謝！',1],['ごめんなさい。','ごめんなさい','對不起。',0],['いらっしゃいませ。','いらっしゃいませ','歡迎光臨。',0]]]]}
+];
+
+const P={};ST.forEach((s,i)=>s.ph.forEach((p,j)=>{P['p'+i+'.'+j]={jp:p[0],rd:p[1],rm:p[2],zh:p[3],who:p[4],st:i}}));
+
+const KEY='jp-honeymoon-kana-v1';let mem=true;
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){mem=false;return null}}
+const DEF={start:today(),trip:'2027-10-01',newPerDay:1,goal:30,romaji:0,rate:.8,voice:'',cards:{},units:[],st:[],dlg:{},log:{}};
+let S=Object.assign({},DEF,load()||{});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=false}}
+save();
+const lg=()=>S.log[today()]||(S.log[today()]={r:0,ok:0,nw:0});
+const IV=[10*6e4,864e5,2*864e5,4*864e5,7*864e5,14*864e5,30*864e5,60*864e5,120*864e5];
+const dueList=()=>Object.keys(S.cards).filter(c=>(K[c]||P[c])&&S.cards[c].due<=Date.now());
+const nextUnit=()=>UNITS.find(u=>!S.units.includes(u.id));
+const nextSt=()=>ST.findIndex((_,i)=>!S.st.includes(i));
+const daysLeft=()=>Math.ceil((new Date(S.trip+'T00:00')-new Date(today()+'T00:00'))/864e5);
+function streak(){let n=0;const d=new Date();if(!(S.log[fmt(d)]||{}).r)d.setDate(d.getDate()-1);while((S.log[fmt(d)]||{}).r){n++;d.setDate(d.getDate()-1)}return n}
+
+const TTS='speechSynthesis' in window;let jv=null;
+const jaVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){return []}};
+function pv(){const vs=jaVoices();jv=vs.find(v=>v.voiceURI===S.voice)||vs[0]||null}
+if(TTS){pv();try{speechSynthesis.onvoiceschanged=()=>{pv();if(view=='settings'&&!document.activeElement.closest('textarea'))render()}}catch(e){}}
+function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jv)u.voice=jv;u.rate=S.rate||.8;speechSynthesis.speak(u)}catch(e){}}
+
+let view='today',sess=null,cur=null,curSt=0,chartSc='h',openS='',resetArm=false,backup='',D=null;
+const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+const SKIP='ーッっぁぃぅぇぉァィゥェォ・';
+function tokens(w){const o=[],ch=[...w];for(let i=0;i<ch.length;i++){const two=ch[i]+(ch[i+1]||'');
+  if(K[two]){o.push(two);i++}else if(K[ch[i]])o.push(ch[i]);else if(/[ぁ-ヿ]/.test(ch[i])&&!SKIP.includes(ch[i]))o.push(ch[i])}return o}
+const readable=rd=>tokens(rd).every(t=>S.cards[t]);
+const missing=rd=>[...new Set(tokens(rd).filter(t=>!S.cards[t]))];
+function jpBlock(jp,rd,rm,big){
+  const r=readable(rd);
+  return `<span class="jp ${big?'jpbig':''}">${esc(jp)}</span>${jp!==rd?`<small class="rd">${esc(rd)}</small>`:''}${rm&&(S.romaji||!r)?`<small class="rm">${esc(rm)}</small>`:''}`;
+}
+const stState=i=>S.dlg[i]?'done':S.st.includes(i)?'on':(i==0||S.st.includes(i-1))?'open':'lock';
+
+const V={
+today(){
+  const due=dueList().length,kl=Object.keys(S.cards).filter(c=>K[c]).length,pl=Object.keys(S.cards).filter(c=>P[c]).length,l=lg(),nu=nextUnit(),ns=nextSt(),left=daysLeft();
+  const quota=l.nw>=S.newPerDay,here=S.st.length?ST[Math.max(...S.st)]:null;
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return {d,v:(S.log[fmt(d)]||{}).r||0,t:i==13}});
+  const mx=Math.max(S.goal,...days.map(x=>x.v));
+  return `<section class="sea"><div class="cd"><span class="lab">北海道蜜月倒數（${esc(S.trip)}）</span><b class="big">${left>0?left:0}</b><span>天</span></div>
+  <p class="phase">${here?`目前走到：${esc(here.pl)}・${esc(here.nm)}`:'還沒出發，先學假名和第一站'}${ns>=0?`　下一站：${esc(ST[ns].pl)}・${esc(ST[ns].nm)}`:'　全部站點都走過了！'}</p>
+  <div class="fig" id="route"><svg role="img" aria-label="旅程站點進度"></svg></div></section>
+  <section class="band">
+  <div class="stats"><div class="stat"><b>${due}</b><span>待複習</span></div><div class="stat"><b>${kl}<small class="mut" style="font-size:14px"> / ${Object.keys(K).length}</small></b><span>已學假名</span></div>
+  <div class="stat"><b>${pl}<small class="mut" style="font-size:14px"> / ${Object.keys(P).length}</small></b><span>已學旅行句</span></div><div class="stat"><b>${streak()}</b><span>連續天數</span></div></div>
+  <div class="goal"><div class="gl"><span>今日練習</span><span>${l.r} / ${S.goal} 題・練字 ${l.w||0} 個</span></div><div class="bar"><i style="width:${Math.min(100,l.r/S.goal*100)}%"></i></div></div>
+  <div class="acts"><button class="btn pri" data-act="review" ${due?'':'disabled'}>${due?`開始複習・${due} 張（假名＋句子混合）`:'目前沒有待複習的卡片'}</button>
+  ${ns>=0?`<button class="btn" data-st="${ns}">前往第 ${ns+1} 站：${esc(ST[ns].pl)}・${esc(ST[ns].nm)}</button>`:''}
+  ${nu?`<button class="btn" data-act="learn">${quota?'假名今日進度完成，再多學一組：':'假名衝刺：'}${esc(nu.name)}</button>`:''}
+  <button class="btn" data-go="write">練字：用手指寫寫看</button></div>
+  <h2>最近 14 天練習題數</h2><div class="hist">${days.map(x=>`<div class="hc ${x.t?'t':''}" title="${fmt(x.d)}：${x.v} 題"><i style="height:${x.v/mx*85}%"></i><span>${x.d.getDate()}</span></div>`).join('')}</div>
+  ${mem?'':'<p class="note">這個瀏覽器無法儲存進度，關掉頁面後會重來。請到「設定」使用備份碼。</p>'}
+  </section>`},
+route(){
+  return `<section class="band"><h1>旅程路線</h1><p class="mut">每一站是蜜月途中真的會遇到的場景：先學這站的句子，再做對話模擬，完成後就抵達下一站。站名先照南北海道到青森的一圈暫排，行程定了可以再改。</p>
+  <div class="plan"><div><b>12 月</b><span>假名衝刺（每天 1–2 組）＋第 1–2 站，先用聽的</span></div><div><b>1–6 月</b><span>每 1–2 週走一站，每天複習</span></div>
+  <div><b>7–8 月</b><span>第二輪：對話模擬練到不看提示也能選對</span></div><div><b>9 月</b><span>總複習＋出發前模擬</span></div></div>
+  <ol class="stops">${ST.map((s,i)=>{const t=stState(i);return `<li class="${t}"><button ${t=='lock'?'disabled':''} data-st="${i}"><span class="no">${i+1}</span><span><b>${esc(s.nm)}</b><small>${esc(s.pl)}・${s.ph.length} 句・${t=='done'?'已完成':t=='on'?'學習中，還差對話模擬':t=='open'?'可以出發':'完成上一站後解鎖'}</small></span></button></li>`}).join('')}</ol></section>`},
+st(){
+  const i=curSt,s=ST[i],t=stState(i),started=S.st.includes(i);
+  return `<section class="band"><button class="link" data-go="route">← 回路線</button><p class="mut">第 ${i+1} 站・${esc(s.pl)}</p><h1>${esc(s.nm)}</h1><p>${esc(s.ds)}</p>
+  <div class="tip"><b>這站的小文法：<span class="jp">${esc(s.tp[0])}</span></b><p>${esc(s.tp[1])}</p></div>
+  <div class="acts">${started?`<button class="btn pri" data-act="dlg">對話模擬${S.dlg[i]?'（已完成，再玩一次）':''}</button><button class="btn" data-act="stReview">再練一次這站的句子</button>`
+    :`<button class="btn pri" data-act="stStart">開始這一站（${s.ph.length} 句加入複習）</button>`}</div>
+  <h2>常用句</h2><p class="mut" style="font-size:14px">點句子聽發音。<span class="tag s">你說</span>是你要開口的，<span class="tag h">會聽到</span>是對方會說的，聽懂就好。${S.romaji?'':'學過的假名夠了，羅馬拼音就會自動隱藏。'}</p>
+  <div class="plist">${s.ph.map(p=>`<button class="pc" data-say="${esc(p[0])}"><span class="tag ${p[4]}">${p[4]=='s'?'你說':'會聽到'}</span>${jpBlock(p[0],p[1],p[2])}<small class="zh">${esc(p[3])}</small></button>`).join('')}</div>
+  <h2>看板讀讀看</h2><p class="mut" style="font-size:14px">假名學夠了就會解鎖。點一下看意思並聽發音。</p>
+  <div class="words">${s.sg.map(g=>{const m=missing(g[1]),k=i+':'+g[0];return m.length?`<div class="word lock"><span class="kn">${esc(g[0])}</span><small>還差假名：${m.slice(0,4).join('、')}${m.length>4?'…':''}</small></div>`
+    :`<button class="word ${openS===k?'open':''}" data-sign="${esc(k)}" data-say="${esc(g[1])}"><span class="kn">${esc(g[0])}</span>${openS===k?`${g[0]!==g[1]?`<small>${esc(g[1])}</small>`:''}<small>${esc(g[2])}</small>`:'<small>點一下看意思</small>'}</button>`}).join('')}</div></section>`},
+dlg(){
+  const s=ST[D.st],dl=s.dl,end=D.i>=dl.length;
+  const step=end?null:dl[D.i];
+  return `<section class="band"><div class="qtop"><button class="link" data-act="dlgExit">結束模擬</button><button class="link" data-act="hint">${D.hint?'隱藏中文提示':'顯示中文提示'}</button></div>
+  <h1 style="font-size:24px">對話模擬：${esc(s.pl)}・${esc(s.nm)}</h1>
+  <div class="chat">${D.hist.map(h=>h.w=='n'?`<div class="bub n"><button class="spk" data-say="${esc(h.l[1])}" aria-label="再聽一次">${ICON}</button><div>${jpBlock(h.l[1],h.l[2])}${D.hint?`<small class="zh">${esc(h.l[3])}</small>`:''}</div></div>`
+    :`<div class="bub u"><div>${jpBlock(h.l[0],h.l[1])}<small class="zh">${esc(h.l[2])}</small></div></div>`).join('')}</div>
+  ${end?`<div class="fin"><b>對話完成！</b><p>這一站完成了，下一站已經解鎖。</p><div class="acts"><button class="btn pri" data-go="route">回路線</button><button class="btn" data-act="dlg">再來一次</button></div></div>`
+  :step&&step[0]=='u'&&!D.wait?`<p class="mut" style="margin:14px 0 8px">你要怎麼回？</p><div class="dopts">${D.opts.map(j=>{const o=step[1][j],bad=D.bad.includes(j);
+    return `<button class="dopt ${bad?'no':''}" data-dopt="${j}" ${bad?'disabled':''}>${jpBlock(o[0],o[1])}${D.hint||bad?`<small class="zh">${esc(o[2])}</small>`:''}</button>`}).join('')}</div>
+    ${D.bad.length?'<p class="mut" style="font-size:14px">這句不太對，看看紅色那句的意思，再選一次。</p>':''}`:''}
+  </section>`},
+learn(){
+  const u=cur;
+  return `<section class="band"><p class="mut">假名衝刺</p><h1>${esc(u.name)}</h1><p>點每個字聽發音，看熟了就開始練習。</p>
+  <div class="tiles">${u.kana.map(k=>`<button class="tile" data-say="${k.c}"><span class="kn">${k.c}</span><span class="ro">${k.r}</span></button>`).join('')}</div>
+  ${TTS?'':'<p class="note">這個瀏覽器不支援語音朗讀，請用手機的 Chrome 開啟。</p>'}
+  <div class="acts"><button class="btn pri" data-act="startUnit">加入複習，開始練習</button><button class="btn" data-act="writeUnit">先練寫這組</button><button class="btn" data-go="today">先不要</button></div></section>`},
+quiz(){
+  const q=cur,done=q.picked!=null,right=done&&q.opts[q.picked]===q.ans;let prompt='',fb='';
+  if(q.kind=='k'){const k=K[q.c];
+    prompt=q.mode=='read'?`<span class="kn huge">${k.c}</span>`:`<div><button class="play" data-say="${k.c}">${ICON}再聽一次</button><p class="mut" style="margin-top:14px">聽發音，選出正確的${k.sc=='h'?'平假名':'片假名'}</p></div>`;
+    fb=`正確答案：<b class="kn" style="font-size:28px">${k.c}</b> ＝ ${k.r}`}
+  else{const p=P[q.c],s=ST[p.st];
+    prompt=q.mode=='hear'?`<div><p class="mut">${esc(s.pl)}・${esc(s.nm)}　對方說：</p><button class="play" data-say="${esc(p.jp)}">${ICON}再聽一次</button>${done?`<div style="margin-top:14px">${jpBlock(p.jp,p.rd,p.rm,1)}</div>`:''}<p class="mut" style="margin-top:12px">這句是什麼意思？</p></div>`
+      :q.mode=='mean'?`<div><p class="mut">${esc(s.pl)}・${esc(s.nm)}</p>${jpBlock(p.jp,p.rd,p.rm,1)}<p class="mut" style="margin-top:12px">這句是什麼意思？</p></div>`
+      :`<div><p class="mut">${esc(s.pl)}・${esc(s.nm)}　你想說：</p><p class="say">${esc(p.zh)}</p><p class="mut">日文要怎麼說？</p></div>`;
+    fb=`${jpBlock(p.jp,p.rd,p.rm)}<small class="zh">${esc(p.zh)}</small>`}
+  return `<section class="band"><div class="qtop"><button class="link" data-go="today">結束練習</button><span>剩 ${sess.q.length+(done?0:1)} 題・答對 ${sess.ok}</span></div>
+  <div class="prompt">${prompt}</div>
+  <div class="opts ${q.kind=='p'?'one':''}">${q.opts.map((o,i)=>`<button class="opt ${done&&o===q.ans?'ok':''} ${done&&i===q.picked&&!right?'no':''}" data-opt="${i}" ${done?'disabled':''}><span class="${q.kind=='k'&&q.mode=='listen'?'kn':q.kind=='p'&&q.mode=='say'?'jp':''}">${esc(o)}</span></button>`).join('')}</div>
+  ${done&&!right?`<div class="fb"><p>${fb}</p><p class="mut" style="font-size:14px">這張等等會再出現一次。</p><div class="acts" style="margin:10px 0 0"><button class="btn pri" data-act="next">下一題</button></div></div>`:''}
+  </section>`},
+done(){
+  return `<section class="band done"><p class="mut">這輪練習完成</p><b class="big">${sess.ok} / ${sess.n}</b><p>答對題數</p>
+  <div class="acts"><button class="btn pri" data-go="today">回到今日</button>${dueList().length?`<button class="btn" data-act="review">再複習 ${dueList().length} 張</button>`:''}</div></section>`},
+chart(){
+  const cls=c=>{const s=S.cards[c];return !s?'':s.s>=5?'c3':s.s>=2?'c2':'c1'};
+  return `<section class="band"><h1>五十音表</h1><p class="mut">點字聽發音。顏色代表你記得多牢。</p>
+  <div class="seg"><button class="${chartSc=='h'?'on':''}" data-sc="h">平假名</button><button class="${chartSc=='k'?'on':''}" data-sc="k">片假名</button></div>
+  <div class="legend"><span><i style="background:var(--card)"></i>還沒學</span><span><i style="background:var(--c1)"></i>學習中</span><span><i style="background:var(--c2)"></i>熟悉</span><span><i style="background:var(--c3)"></i>牢記</span></div>
+  ${UNITS.filter(u=>u.sc==chartSc).map(u=>`<div class="crow"><h3>${esc(u.name)}</h3><div class="cells">${u.kana.map(k=>`<button class="cell ${cls(k.c)}" data-say="${k.c}"><span class="kn">${k.c}</span><small>${k.r}</small></button>`).join('')}</div></div>`).join('')}
+  </section>`},
+write(){
+  const k=K[W.c],tr=W.mode=='trace',show=tr||W.shown;
+  return `<section class="band"><h1>練字</h1>
+  <div class="seg"><button class="${tr?'on':''}" data-wm="trace">描字</button><button class="${tr?'':'on'}" data-wm="recall">默寫</button></div>
+  <div class="seg"><button class="${W.scope=='all'?'on':''}" data-ws="all">已學全部</button><button class="${W.scope=='h'?'on':''}" data-ws="h">平假名</button><button class="${W.scope=='k'?'on':''}" data-ws="k">片假名</button></div>
+  <div class="wtop"><div><span class="kn" id="wch">${show?k.c:'？'}</span><b>${k.r}</b><span class="mut" style="margin-left:8px">${k.sc=='h'?'平假名':'片假名'}</span></div><button class="play sm" data-say="${k.c}">${ICON}聽</button></div>
+  <p class="mut">${tr?'沿著淡淡的字描一遍，寫完按「評分」。':'聽發音、看拼音，憑記憶寫出來，寫完按「對答案」。'}</p>
+  <div class="pad" id="pad"><canvas id="cg"></canvas><canvas id="ci" aria-label="手寫區"></canvas></div>
+  <p class="score" id="score" role="status"></p>
+  <div class="acts three"><button class="btn" data-act="wclear">清除</button><button class="btn" data-act="wcheck">${tr?'評分':'對答案'}</button><button class="btn pri" data-act="wnext">下一個</button></div>
+  <p class="note">評分是拿你寫的字跟標準字形比對，看形狀和位置像不像，筆順目前還不會檢查。${W.queue.length?`這組還剩 ${W.queue.length} 個字。`:''}</p></section>`},
+settings(){
+  return `<section class="band"><h1>設定</h1>
+  <div class="row"><label for="trip">出發日期</label><input type="date" id="trip" value="${esc(S.trip)}"></div>
+  <div class="row"><label for="npd">假名每天新學幾組</label><select id="npd">${[1,2,3].map(n=>`<option value="${n}" ${S.newPerDay==n?'selected':''}>${n} 組（約 ${n*6} 個假名）</option>`).join('')}</select></div>
+  <div class="row"><label for="goal">每日練習目標</label><select id="goal">${[20,30,50,80].map(n=>`<option value="${n}" ${S.goal==n?'selected':''}>${n} 題</option>`).join('')}</select></div>
+  <div class="row"><label for="rm">羅馬拼音</label><select id="rm"><option value="0" ${S.romaji?'':'selected'}>假名學過就自動隱藏</option><option value="1" ${S.romaji?'selected':''}>一律顯示</option></select></div>
+  <h2>發音與語速</h2>${voiceBox()}
+  <h2>備份與換手機</h2><p class="mut">進度存在這個瀏覽器裡。換手機或清除瀏覽器資料前，先產生備份碼存起來。</p>
+  <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="export">產生備份碼</button><button class="btn" data-act="copy">複製</button></div>
+  <textarea id="bk" aria-label="備份碼" placeholder="備份碼會出現在這裡；要還原時，把備份碼貼進來再按「匯入」">${esc(backup)}</textarea>
+  <div class="acts"><button class="btn" data-act="import">匯入備份碼</button><p id="msg" class="mut" role="status"></p></div>
+  <h2>重新開始</h2><div class="acts"><button class="btn" data-act="reset" style="${resetArm?'background:var(--red);color:#fff;border-color:var(--red)':''}">${resetArm?'確定要清除？再按一次':'清除所有進度'}</button></div>
+  <p class="mut" style="font-size:13px">annjohn 與他的 AI 小夥伴協力製作・第三版：假名＋旅程情境＋發音設定</p></section>`}
+};
+
+function drawRoute(){
+  const s=$('#route svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const n=ST.length,p=S.st.length/n;
+  s.innerHTML=`<path id="rp" d="M16 ${H*.5} C ${W*.22} ${H*.12}, ${W*.38} ${H*.7}, ${W*.55} ${H*.42} S ${W*.84} ${H*.16}, ${W-16} ${H*.38}" fill="none"/>`;
+  const P0=s.querySelector('#rp'),L=P0.getTotalLength(),pt=f=>P0.getPointAtLength(L*f),d=P0.getAttribute('d'),c=pt(p),e=pt(1),b=pt(0);
+  s.innerHTML=`<path d="${d}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 10"/>
+  <path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L*p} ${L}"/>
+  ${ST.map((_,i)=>{const q=pt((i+1)/n),t=stState(i);return `<circle cx="${q.x}" cy="${q.y}" r="${i==n-1?8:5.5}" fill="${t=='done'?'#fff':i==n-1?'#e5432d':'#123c55'}" stroke="#fff" stroke-width="2.5"/>`}).join('')}
+  <text x="${b.x-8}" y="${H-10}" font-size="13" fill="rgba(255,255,255,.88)">出發</text>
+  <text x="${e.x+8}" y="${H-10}" text-anchor="end" font-size="13" fill="rgba(255,255,255,.88)">蜜月實戰</text>
+  <g transform="translate(${c.x-15} ${c.y-30})"><rect x="0" y="6" width="30" height="13" rx="4" fill="#e5432d"/><path d="M5 6 L9 0 H21 L25 6Z" fill="#e5432d"/><rect x="10" y="2" width="10" height="4" fill="#cfe5f1"/>
+  <circle cx="8" cy="20" r="3.5" fill="#fff"/><circle cx="22" cy="20" r="3.5" fill="#fff"/></g>`;
+}
+
+function voiceBox(){
+  if(!TTS)return '<p class="note">這個瀏覽器不支援語音朗讀。請用手機的 Chrome 開啟這個頁面。</p>';
+  const vs=jaVoices();
+  const st=vs.length?`<p class="vok">已找到 ${vs.length} 個日文語音，目前使用：<b>${esc(jv?jv.name:vs[0].name)}</b></p>`
+   :`<div class="vbad"><b>沒有找到日文語音</b><p>系統可能會用中文腔念日文，或直接沒聲音。請照下面步驟設定：</p><ol><li>到 Google Play（或小米應用商店）安裝「Google 語音服務」（Speech Services by Google）。</li><li>手機「設定」搜尋「文字轉語音」，把偏好引擎改成 Google。</li><li>在引擎設定裡「安裝語音資料」，下載日文（日本語）。</li><li>完全關閉瀏覽器再重開這個頁面，按下面的「重新偵測」。</li></ol></div>`;
+  return `${st}
+  ${vs.length>1?`<div class="row"><label for="vc">選擇日文語音</label><select id="vc">${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${jv&&jv.voiceURI===v.voiceURI?'selected':''}>${esc(v.name)}${v.localService?'':'（需網路）'}</option>`).join('')}</select></div>`:''}
+  <div class="row"><label for="rate">語速</label><select id="rate">${[[.6,'慢速（學新字時）'],[.8,'稍慢（預設）'],[1,'正常'],[1.15,'自然快速（模擬真實店員）']].map(([v,l])=>`<option value="${v}" ${(S.rate||.8)==v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn pri" data-act="vtest">${ICON} 試聽</button><button class="btn" data-act="vreload">重新偵測</button></div>
+  <p class="mut" style="font-size:14px">試聽會念：「こんにちは。あいうえお。ありがとうございます。」聽起來像日本人在說話就是正常的；如果是中文腔或沒聲音，就照上面的步驟設定。</p>`;
+}
+/* 練字 */
+const W={mode:'trace',scope:'all',c:null,queue:[],shown:false,done:false};
+function pickWrite(){
+  if(W.queue.length)W.c=W.queue.shift();
+  else{let pool=Object.keys(S.cards).filter(c=>K[c]&&(W.scope=='all'||K[c].sc==W.scope));
+    if(!pool.length)pool=UNITS.find(u=>u.sc==(W.scope=='k'?'k':'h')).kana.map(k=>k.c);
+    const sc=c=>((S.cards[c]||{}).s||0)-((S.cards[c]||{}).w||0);
+    pool=shuffle(pool).sort((a,b)=>sc(a)-sc(b));
+    const half=pool.slice(0,Math.max(3,Math.ceil(pool.length/2))).filter(c=>c!==W.c);W.c=half.length?half[Math.floor(Math.random()*half.length)]:pool[0]}
+  W.shown=false;W.done=false;
+}
+let wp=null;
+const FONT=s=>`600 ${s}px "Klee One","Hiragino Mincho ProN",serif`;
+function glyph(ctx,sz,color){ctx.fillStyle=color;ctx.font=FONT(sz*.78);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(W.c,sz/2,sz/2+sz*.04)}
+function drawGuide(reveal){
+  if(!wp)return;const {g,sz}=wp;g.clearRect(0,0,sz,sz);
+  g.strokeStyle='rgba(128,128,128,.35)';g.lineWidth=1;g.setLineDash([6,6]);g.beginPath();
+  g.moveTo(sz/2,0);g.lineTo(sz/2,sz);g.moveTo(0,sz/2);g.lineTo(sz,sz/2);g.stroke();g.setLineDash([]);
+  if(W.mode=='trace')glyph(g,sz,'rgba(128,128,128,.28)');
+  if(reveal)glyph(g,sz,'rgba(229,67,45,.42)');
+}
+function initWrite(){
+  const el=$('#pad');if(!el){wp=null;return}
+  const sz=el.clientWidth,dpr=window.devicePixelRatio||1,cg=$('#cg'),ci=$('#ci');
+  for(const c of [cg,ci]){c.width=sz*dpr;c.height=sz*dpr}
+  const g=cg.getContext('2d'),i=ci.getContext('2d');g.scale(dpr,dpr);i.scale(dpr,dpr);
+  i.strokeStyle=getComputedStyle(el).color;i.lineWidth=sz*.05;i.lineCap='round';i.lineJoin='round';
+  wp={g,i,sz,ci,last:null};drawGuide(W.shown);
+  try{document.fonts.load(FONT(40),W.c).then(()=>drawGuide(W.shown))}catch(e){}
+  const pos=e=>{const r=ci.getBoundingClientRect();return [(e.clientX-r.left)*sz/r.width,(e.clientY-r.top)*sz/r.height]};
+  ci.onpointerdown=e=>{e.preventDefault();try{ci.setPointerCapture(e.pointerId)}catch(_){}wp.last=pos(e);const [x,y]=wp.last;i.beginPath();i.arc(x,y,i.lineWidth/2,0,7);i.fillStyle=i.strokeStyle;i.fill()};
+  ci.onpointermove=e=>{if(!wp.last)return;const p=pos(e);i.beginPath();i.moveTo(...wp.last);i.lineTo(...p);i.stroke();wp.last=p};
+  ci.onpointerup=ci.onpointercancel=()=>{wp.last=null};
+}
+function grade(){
+  const N=96,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c.getContext('2d',{willReadFrequently:true})};
+  const a=mk(),b=mk();glyph(a,N,'#000');b.drawImage(wp.ci,0,0,N,N);
+  const m=ctx=>{const d=ctx.getImageData(0,0,N,N).data,o=new Uint8Array(N*N);for(let j=0;j<N*N;j++)o[j]=d[j*4+3]>60?1:0;return o};
+  const dil=(s,r)=>{const o=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(s[y*N+x])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N)o[Y*N+X]=1}return o};
+  const G=m(a),I=m(b),gD=dil(G,4),iD=dil(I,4);let ni=0,pi=0,ng=0,rg=0;
+  for(let j=0;j<N*N;j++){if(I[j]){ni++;if(gD[j])pi++}if(G[j]){ng++;if(iD[j])rg++}}
+  if(ni<15||!ng)return null;const Pr=pi/ni,R=rg/ng;return Math.round(200*Pr*R/Math.max(.001,Pr+R));
+}
+
+/* 對話模擬 */
+function dStart(i){D={st:i,i:0,hist:[],bad:[],opts:[],hint:false,wait:false};view='dlg';dAdvance();scrollTo(0,0)}
+function dAdvance(){
+  const dl=ST[D.st].dl;let last=null;
+  while(D.i<dl.length&&dl[D.i][0]=='n'){D.hist.push({w:'n',l:dl[D.i]});last=dl[D.i][1];D.i++}
+  D.bad=[];D.wait=false;
+  if(D.i<dl.length)D.opts=shuffle(dl[D.i][1].map((_,j)=>j));
+  else if(!S.dlg[D.st]){S.dlg[D.st]=1;save()}
+  render();if(last)say(last);
+  const c=document.querySelector('.chat');if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function dPick(j){
+  const step=ST[D.st].dl[D.i];if(!step||step[0]!='u'||D.wait)return;const o=step[1][j];
+  if(o[3]){D.hist.push({w:'u',l:o});D.i++;D.wait=true;render();say(o[0]);setTimeout(()=>{if(view=='dlg'&&D.wait)dAdvance()},1400)}
+  else{if(!D.bad.includes(j))D.bad.push(j);render();say(o[0])}
+}
+
+/* 測驗 */
+let ro=null;
+function render(){
+  if(view=='write'&&!W.c)pickWrite();
+  $('#app').innerHTML=V[view]();
+  if(view=='write')initWrite();else wp=null;
+  const nav=view=='st'||view=='dlg'?'route':['learn','quiz','done'].includes(view)?'today':view;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===nav));
+  if(ro){ro.disconnect();ro=null}
+  const r=$('#route');if(r){ro=new ResizeObserver(drawRoute);ro.observe(r)}
+}
+function startSession(ids){sess={q:ids,ok:0,n:0};nextQ()}
+function nextQ(){
+  if(!sess.q.length){view='done';render();scrollTo(0,0);return}
+  const c=sess.q.shift(),card=S.cards[c];
+  if(K[c]){const k=K[c];
+    const mode=TTS&&card.s>=1&&Math.random()<.35?'listen':'read';
+    const key=mode=='read'?'r':'c',seen=new Set([k.r]),pool=shuffle(Object.values(K).filter(x=>x.sc==k.sc)),ds=[];
+    for(const x of pool.filter(x=>S.cards[x.c]).concat(pool)){if(ds.length==3)break;if(!seen.has(x.r)){seen.add(x.r);ds.push(x[key])}}
+    cur={kind:'k',c,mode,ans:k[key],opts:shuffle([k[key],...ds]),picked:null};
+  }else{const p=P[c];
+    const mode=p.who=='h'?(TTS?'hear':'mean'):card.s==0?'mean':Math.random()<.5?'say':'mean';
+    const key=mode=='say'?'jp':'zh',seen=new Set([p.zh]),ds=[];const pool=shuffle(Object.values(P));
+    for(const x of pool.filter(x=>x.st==p.st).concat(pool)){if(ds.length==3)break;if(!seen.has(x.zh)){seen.add(x.zh);ds.push(x[key])}}
+    cur={kind:'p',c,mode,ans:p[key],opts:shuffle([p[key],...ds]),picked:null};
+  }
+  view='quiz';render();
+  if(cur.kind=='k'&&cur.mode=='listen')say(c);
+  if(cur.kind=='p'&&cur.mode!='say')say(P[c].jp);
+}
+function pick(i){
+  const q=cur;if(!q||q.picked!=null)return;q.picked=i;const right=q.opts[i]===q.ans,card=S.cards[q.c],l=lg();
+  l.r++;sess.n++;
+  if(right){card.s=Math.min(card.s+1,8);card.due=Date.now()+IV[card.s];l.ok++;sess.ok++}
+  else{card.s=0;card.due=Date.now();card.w=(card.w||0)+1;sess.q.splice(Math.min(3,sess.q.length),0,q.c)}
+  save();render();say(q.kind=='k'?q.c:P[q.c].jp);
+  if(right)setTimeout(()=>{if(cur===q)nextQ()},q.kind=='k'?800:1500);
+}
+const addCards=ids=>ids.forEach(c=>{if(!S.cards[c])S.cards[c]={s:0,due:Date.now(),w:0}});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go){view=d.go;cur=null;resetArm=false;if(D)D.wait=false;render();scrollTo(0,0);return}
+  if(d.sign!=null){openS=openS===d.sign?'':d.sign;render();if(openS)say(d.say);return}
+  if(d.say){say(d.say);return}
+  if(d.st!=null){curSt=+d.st;view='st';render();scrollTo(0,0);return}
+  if(d.opt!=null){pick(+d.opt);return}
+  if(d.dopt!=null){dPick(+d.dopt);return}
+  if(d.sc){chartSc=d.sc;render();return}
+  if(d.wm){W.mode=d.wm;W.shown=false;W.done=false;render();if(W.mode=='recall')say(W.c);return}
+  if(d.ws){W.scope=d.ws;W.queue=[];pickWrite();render();if(W.mode=='recall')say(W.c);return}
+  const a=d.act;
+  if(a=='vtest'){say('こんにちは。あいうえお。ありがとうございます。');return}
+  if(a=='vreload'){pv();render();return}
+  if(a=='wclear'){if(wp)wp.i.clearRect(0,0,wp.sz,wp.sz);$('#score').textContent='';return}
+  if(a=='wcheck'){if(!wp)return;const sc=grade(),out=$('#score');
+    if(sc==null){out.textContent='先在格子裡寫字喔。';return}
+    W.shown=true;$('#wch').textContent=W.c;drawGuide(true);
+    if(!W.done){W.done=true;const l=lg();l.w=(l.w||0)+1;save()}
+    out.innerHTML=`<b>${sc}</b> 分・${sc>=80?'寫得很好！':sc>=60?'有樣子了，紅色是標準字形，對照看看哪裡不一樣。':'差比較多，對照紅色的字再寫一次。'}`;say(W.c);return}
+  if(a=='wnext'){pickWrite();render();if(W.mode=='recall')say(W.c);return}
+  if(a=='writeUnit'){W.queue=cur.kana.map(k=>k.c);W.c=null;pickWrite();view='write';render();scrollTo(0,0);return}
+  if(a=='stStart'){const ids=ST[curSt].ph.map((_,j)=>'p'+curSt+'.'+j);addCards(ids);if(!S.st.includes(curSt))S.st.push(curSt);save();startSession(shuffle(ids));scrollTo(0,0);return}
+  if(a=='stReview'){startSession(shuffle(ST[curSt].ph.map((_,j)=>'p'+curSt+'.'+j)));scrollTo(0,0);return}
+  if(a=='dlg'){dStart(D&&view=='dlg'?D.st:curSt);return}
+  if(a=='dlgExit'){D.wait=false;view='st';curSt=D.st;render();return}
+  if(a=='hint'){D.hint=!D.hint;render();return}
+  if(a=='review'){const ids=shuffle(dueList()).slice(0,60);if(ids.length)startSession(ids)}
+  else if(a=='learn'){cur=nextUnit();if(cur){view='learn';render();scrollTo(0,0)}}
+  else if(a=='startUnit'){const u=cur,ids=u.kana.map(k=>k.c);addCards(ids);if(!S.units.includes(u.id))S.units.push(u.id);lg().nw++;save();
+    startSession(shuffle(ids).concat(shuffle(dueList().filter(c=>!ids.includes(c))).slice(0,40)))}
+  else if(a=='next')nextQ();
+  else if(a=='export'){backup=JSON.stringify(S);render();$('#msg').textContent='已產生，按「複製」存到記事本或傳給自己。'}
+  else if(a=='copy'){const t=$('#bk').value;if(!t){$('#msg').textContent='先按「產生備份碼」。';return}
+    navigator.clipboard.writeText(t).then(()=>$('#msg').textContent='已複製備份碼。',()=>{$('#bk').select();$('#msg').textContent='無法自動複製，備份碼已選取，請手動複製。'})}
+  else if(a=='import'){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.cards!='object')throw 0;S=Object.assign({},DEF,o);save();backup='';render();$('#msg').textContent='匯入成功！'}catch(err){$('#msg').textContent='備份碼格式不對，請確認有完整貼上。'}}
+  else if(a=='reset'){if(!resetArm){resetArm=true;render();return}S=Object.assign({},DEF,{start:today(),cards:{},units:[],st:[],dlg:{},log:{}});resetArm=false;save();view='today';render()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id=='trip'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){S.trip=t.value;save()}
+  if(t.id=='npd'){S.newPerDay=+t.value;save()}
+  if(t.id=='goal'){S.goal=+t.value;save()}
+  if(t.id=='rm'){S.romaji=+t.value;save()}
+  if(t.id=='rate'){S.rate=+t.value;save();say('レギュラー満タンでお願いします。')}
+  if(t.id=='vc'){S.voice=t.value;save();pv();say('こんにちは。日本語の音声です。')}
+});
+document.addEventListener('keydown',e=>{
+  if(view!='quiz'||!cur)return;
+  if(/^[1-4]$/.test(e.key))pick(+e.key-1);
+  else if(e.key=='Enter'&&cur.picked!=null)nextQ();
+});
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
